@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bà Tuyết Cưỡi Gà — Diamond Flappy Pixel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Handjet:wght@600;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <div class="canvas-frame" id="canvasFrame">
+      <canvas id="gameCanvas" width="288" height="512" aria-label="Game Bà Tuyết Cưỡi Gà Pixel 2D"></canvas>
+
+      <!-- Top-left best score pill during gameplay -->
+      <div class="best-pill" id="bestPill">🏆 0</div>
+
+      <!-- Top-right quick controls -->
+      <div class="hud-controls">
+        <button class="icon-btn is-off" id="musicBtn" title="Nhạc nền 8-bit" aria-label="Bật tắt nhạc nền">🎵</button>
+        <button class="icon-btn" id="sfxBtn" title="Âm thanh hiệu ứng" aria-label="Bật tắt âm thanh">🔊</button>
+        <button class="icon-btn" id="pauseBtn" title="Tạm dừng (P)" aria-label="Tạm dừng" style="display:none;">⏸</button>
+      </div>
+
+      <!-- Live Flappy score -->
+      <div class="live-score hidden" id="liveScore">0</div>
+
+      <!-- TITLE OVERLAY -->
+      <div class="overlay" id="titleOverlay">
+        <div class="title-block">
+          <div class="diamond-tag">💎 DIAMOND PIXEL</div>
+          <h1 class="game-title">BÀ TUYẾT<span>CƯỠI GÀ</span></h1>
+        </div>
+        <div class="title-actions">
+          <button class="pixel-btn gold" id="playBtn">CHƠI</button>
+          <div class="tap-hint">SPACE / ↑ / CHẠM ĐỂ BAY</div>
+        </div>
+      </div>
+
+      <!-- READY OVERLAY (brief tap-to-flap launch) -->
+      <div class="overlay ready-overlay hidden" id="readyOverlay">
+        <div class="ready-banner">SẴN SÀNG!</div>
+        <div class="tap-hint">CHẠM / SPACE ĐỂ VỖ CÁNH 🐔</div>
+      </div>
+
+      <!-- PAUSE OVERLAY -->
+      <div class="overlay pause-overlay hidden" id="pauseOverlay">
+        <div class="ready-banner">TẠM DỪNG</div>
+        <button class="pixel-btn gold" id="resumeBtn">TIẾP TỤC</button>
+        <button class="pixel-btn" id="pauseHomeBtn" style="font-size:20px;padding:6px 20px;">VỀ ĐẦU</button>
+      </div>
+
+      <!-- GAME OVER OVERLAY -->
+      <div class="overlay gameover-overlay hidden" id="gameoverOverlay">
+        <div class="gameover-title">GÀ RỤNG RỒI!</div>
+        <div class="score-card">
+          <div class="score-card-top">
+            <div class="medal-box">
+              <div class="medal-label">HUY HIỆU</div>
+              <div class="medal-slot" id="medalSlot"></div>
+              <div class="medal-tier-name" id="medalTierName"></div>
+            </div>
+            <div class="stats-col">
+              <div class="stat-row">
+                <div class="stat-label">ĐIỂM</div>
+                <div class="stat-val" id="finalScore">0</div>
+              </div>
+              <div class="stat-row">
+                <div class="stat-label">
+                  <span class="new-badge hidden" id="newBestBadge">MỚI!</span>
+                  KỶ LỤC
+                </div>
+                <div class="stat-val" id="finalBest">0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="score-divider"></div>
+
+          <div class="loot-row">
+            <span>ĐÃ NHẶT:</span>
+            <div class="loot-items">
+              <div class="loot-chip" id="drumstickChip"><span>0</span></div>
+              <div class="loot-chip" id="diamondChip"><span>0</span></div>
+            </div>
+          </div>
+
+          <div class="rank-quote" id="rankQuote">"Tập bay thêm tý nữa nha!"</div>
+        </div>
+        <button class="pixel-btn gold" id="retryBtn">CHƠI LẠI</button>
+      </div>
+    </div>
+
+    <div class="footer-hint">Space / ↑ / W / Click để bay • P tạm dừng</div>
+  </div>
+
+  <script src="sprites.js"></script>
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

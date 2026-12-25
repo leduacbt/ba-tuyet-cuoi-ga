@@ -1,0 +1,560 @@
+/* ============================================================
+ * style.css — Crisp retro pixel arcade shell
+ * Supports full Vietnamese diacritics via Handjet + crisp
+ * pixel rendering on both desktop and mobile screens.
+ * ============================================================ */
+
+:root {
+  --ink: #1a1418;
+  --cream: #fff7df;
+  --gold: #ffcf33;
+  --gold-dark: #c9860d;
+  --green: #4d8536;
+  --green-light: #72b84f;
+  --green-dark: #2c541f;
+  --red: #e0242c;
+  --cyan: #3ed2ff;
+  --wood: #e9c98e;
+  --wood-dark: #a6783d;
+  --wood-border: #4a2d11;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: linear-gradient(180deg, #3c7d57 0%, #244f38 55%, #162e23 100%);
+  font-family: 'Handjet', 'Chakra Petch', 'Be Vietnam Pro', system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+}
+
+/* Decorative subtle pixel-grid backdrop pattern */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(rgba(255, 240, 180, 0.08) 1px, transparent 1px),
+    radial-gradient(rgba(15, 35, 25, 0.18) 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+  pointer-events: none;
+}
+
+.game-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100dvh;
+  width: 100%;
+  padding: 8px;
+}
+
+.canvas-frame {
+  position: relative;
+  /* Lock exact 9:16 portrait aspect matching 288x512 logical canvas */
+  height: min(calc(100dvh - 44px), 860px);
+  aspect-ratio: 288 / 512;
+  max-width: calc(100vw - 16px);
+  border: 4px solid var(--ink);
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 3px #f2c96b,
+    0 0 0 7px var(--ink),
+    0 18px 42px rgba(0, 0, 0, 0.48);
+  background: #6dc6f2;
+  overflow: hidden;
+}
+
+canvas#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: pointer;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ===== Top utility buttons (SFX / Music / Pause) ===== */
+.hud-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 6px;
+  z-index: 35;
+}
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--ink);
+  transition: transform 0.06s ease, box-shadow 0.06s ease;
+}
+
+.icon-btn:hover {
+  background: #fff;
+}
+
+.icon-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.icon-btn.is-off {
+  background: #c7bba4;
+  opacity: 0.85;
+}
+
+/* Top-left compact best badge while playing */
+.best-pill {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 35;
+  background: rgba(26, 20, 24, 0.72);
+  color: #ffe87a;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-shadow: 1px 1px 0 var(--ink);
+  pointer-events: none;
+}
+
+/* ===== Live Score (Flappy Bird bold outline style) ===== */
+.live-score {
+  position: absolute;
+  top: 46px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: 'Press Start 2P', 'Handjet', monospace;
+  font-size: clamp(28px, 6.5vh, 48px);
+  color: #fff;
+  text-shadow:
+    -3px -3px 0 var(--ink),
+    3px -3px 0 var(--ink),
+    -3px 3px 0 var(--ink),
+    3px 3px 0 var(--ink),
+    0 5px 0 var(--ink);
+  z-index: 15;
+  pointer-events: none;
+  transition: transform 0.09s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+
+.live-score.bump {
+  transform: scale(1.22);
+}
+
+/* ===== Overlays (Title, Ready, Pause, Game Over) ===== */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 46px 18px 54px;
+  z-index: 25;
+  pointer-events: none;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+/* TITLE overlay — light & open so the live village + hero shine! */
+.title-block {
+  text-align: center;
+  margin-top: 8px;
+  animation: floatTitle 2.2s ease-in-out infinite;
+}
+
+@keyframes floatTitle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.diamond-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--cyan);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  padding: 2px 10px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  box-shadow: 0 3px 0 var(--ink);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.game-title {
+  font-size: clamp(36px, 7.2vh, 56px);
+  font-weight: 900;
+  line-height: 0.96;
+  color: #ffe24d;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-shadow:
+    -3px -3px 0 var(--ink),
+    3px -3px 0 var(--ink),
+    -3px 3px 0 var(--ink),
+    3px 3px 0 var(--ink),
+    0 6px 0 var(--ink);
+}
+
+.game-title span {
+  display: block;
+  color: #7ee354;
+  font-size: 1.05em;
+}
+
+.title-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+  margin-bottom: 18px;
+}
+
+.pixel-btn {
+  font-family: inherit;
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--cream);
+  background: var(--green);
+  border: 4px solid var(--ink);
+  border-radius: 6px;
+  padding: 8px 34px;
+  box-shadow:
+    inset 0 4px 0 var(--green-light),
+    inset 0 -4px 0 var(--green-dark),
+    0 6px 0 var(--ink);
+  cursor: pointer;
+  text-shadow: 2px 2px 0 var(--ink);
+  transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.1s ease;
+}
+
+.pixel-btn:hover {
+  filter: brightness(1.08);
+}
+
+.pixel-btn:active {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 4px 0 var(--green-light),
+    inset 0 -4px 0 var(--green-dark),
+    0 2px 0 var(--ink);
+}
+
+.pixel-btn.gold {
+  color: var(--ink);
+  background: var(--gold);
+  text-shadow: none;
+  box-shadow:
+    inset 0 4px 0 #ffed8a,
+    inset 0 -4px 0 var(--gold-dark),
+    0 6px 0 var(--ink);
+}
+
+.pixel-btn.gold:active {
+  box-shadow:
+    inset 0 4px 0 #ffed8a,
+    inset 0 -4px 0 var(--gold-dark),
+    0 2px 0 var(--ink);
+}
+
+.tap-hint {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--cream);
+  background: rgba(26, 20, 24, 0.72);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  padding: 3px 12px;
+  letter-spacing: 0.8px;
+  animation: blinkSoft 1.2s ease-in-out infinite;
+}
+
+@keyframes blinkSoft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.65; }
+}
+
+/* ===== Ready overlay (tapping hint before first flap) ===== */
+.ready-overlay {
+  justify-content: space-between;
+  padding: 66px 18px 92px;
+}
+
+.ready-banner {
+  font-size: 40px;
+  font-weight: 900;
+  color: #ffe24d;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  text-shadow:
+    -3px -3px 0 var(--ink),
+    3px -3px 0 var(--ink),
+    -3px 3px 0 var(--ink),
+    3px 3px 0 var(--ink),
+    0 5px 0 var(--ink);
+}
+
+/* ===== Pause overlay ===== */
+.pause-overlay {
+  justify-content: center;
+  gap: 18px;
+  background: rgba(20, 18, 22, 0.48);
+  pointer-events: auto;
+}
+
+/* ===== Game Over Scoreboard Panel (Classic Flappy Retro Wood) ===== */
+.gameover-overlay {
+  justify-content: flex-start;
+  padding-top: 78px;
+  gap: 14px;
+  background: rgba(20, 14, 14, 0.34);
+  pointer-events: auto;
+}
+
+.gameover-title {
+  font-size: 44px;
+  font-weight: 900;
+  color: #ff6947;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  text-shadow:
+    -3px -3px 0 var(--ink),
+    3px -3px 0 var(--ink),
+    -3px 3px 0 var(--ink),
+    3px 3px 0 var(--ink),
+    0 6px 0 var(--ink);
+  animation: popIn 0.24s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.6); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.score-card {
+  width: 92%;
+  max-width: 300px;
+  background: var(--wood);
+  border: 4px solid var(--wood-border);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 4px 0 #f7e3b7,
+    inset 0 -4px 0 var(--wood-dark),
+    0 0 0 3px var(--ink),
+    0 10px 24px rgba(0, 0, 0, 0.45);
+  padding: 14px 16px;
+  color: var(--ink);
+  animation: slideUp 0.25s ease-out;
+}
+
+@keyframes slideUp {
+  0% { transform: translateY(20px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.score-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.medal-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.medal-label {
+  font-size: 15px;
+  font-weight: 800;
+  color: #6b4116;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.medal-slot {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: #cfa564;
+  border: 3px solid var(--wood-border);
+  box-shadow: inset 0 4px 0 #a37a3d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.medal-slot canvas {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+
+.medal-tier-name {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--ink);
+  min-height: 18px;
+}
+
+.stats-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.stat-row {
+  text-align: right;
+  line-height: 1;
+}
+
+.stat-label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #7d4c19;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.new-badge {
+  background: var(--red);
+  color: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  font-size: 12px;
+  padding: 0 4px;
+  line-height: 1.2;
+}
+
+.stat-val {
+  font-family: 'Press Start 2P', 'Handjet', monospace;
+  font-size: 20px;
+  color: var(--cream);
+  text-shadow:
+    -2px -2px 0 var(--ink),
+    2px -2px 0 var(--ink),
+    -2px 2px 0 var(--ink),
+    2px 2px 0 var(--ink);
+  margin-top: 2px;
+}
+
+.score-divider {
+  height: 3px;
+  background: var(--wood-dark);
+  margin: 10px 0 8px;
+  border-radius: 2px;
+}
+
+.loot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 18px;
+  font-weight: 800;
+  color: #4f2c0b;
+}
+
+.loot-items {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.loot-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 247, 223, 0.72);
+  border: 2px solid var(--wood-border);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 16px;
+}
+
+.loot-chip canvas {
+  width: 18px;
+  height: 18px;
+  image-rendering: pixelated;
+}
+
+.rank-quote {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  color: #3a5f21;
+  background: rgba(255, 250, 232, 0.78);
+  border: 2px dashed #a6783d;
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+
+.footer-hint {
+  font-size: 17px;
+  font-weight: 700;
+  color: rgba(255, 247, 223, 0.85);
+  letter-spacing: 0.6px;
+  text-shadow: 1px 1px 0 var(--ink);
+}
+
+@media (max-height: 620px) {
+  .footer-hint { display: none; }
+  .canvas-frame { height: calc(100dvh - 16px); }
+}
